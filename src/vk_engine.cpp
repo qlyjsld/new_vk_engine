@@ -256,6 +256,9 @@ void vk_engine::draw()
         _copytarget.img_view, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, false,
         clear_value);
 
+    rendering_info =
+        vk_boiler::rendering_info(&color_attachment, nullptr, _window_extent);
+
     vkCmdBeginRendering(frame->cmd_buffer, &rendering_info);
 
     draw_imgui();
@@ -587,7 +590,7 @@ void vk_engine::draw_imgui()
     ImGui::SliderFloat("sigma_a", &_cloud_data.sigma_a, 0.f, 1.f);
     ImGui::SliderFloat("sigma_s", &_cloud_data.sigma_s, 0.f, 1.f);
     ImGui::SliderFloat("step", &_cloud_data.step, .1f, 2.f);
-    ImGui::SliderInt("max_steps", &_cloud_data.max_steps, 0, 128);
+    ImGui::SliderInt("max_steps", &_cloud_data.max_steps, 0, 512);
     ImGui::SliderFloat("cutoff", &_cloud_data.cutoff, 0.f, 1.f);
     ImGui::SliderFloat("density", &_cloud_data.density, 0.f, 3.f);
     ImGui::ColorEdit3("sun_color", (float *)&_cloud_data.sun_color);

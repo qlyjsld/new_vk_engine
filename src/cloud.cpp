@@ -172,8 +172,8 @@ void vk_engine::cloud_shader_init()
     _cloud_data.ambient = .6f;
     _cloud_data.sigma_a = 0.f;
     _cloud_data.sigma_s = .2f;
-    _cloud_data.step = 1.3f;
-    _cloud_data.max_steps = 64;
+    _cloud_data.step = .49f;
+    _cloud_data.max_steps = 512;
     _cloud_data.cutoff = .5f;
     _cloud_data.density = 1.f;
     _cloud_data.sun_color = glm::vec3(.99f, .36f, .32f);
@@ -204,7 +204,7 @@ void vk_engine::cloud_shader_init()
         vkCmdBindPipeline(cmd_buffer, VK_PIPELINE_BIND_POINT_COMPUTE,
                           cloud.pipeline);
 
-        _camera_data.pos = _vk_camera.get_pos();
+        _camera_data.pos = _vk_camera.get_rand_pos();
         _camera_data.fov = _vk_camera.get_fov();
         _camera_data.dir = _vk_camera.get_dir();
         _camera_data.width = _resolution.width;

@@ -4,10 +4,15 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
+#include <random>
 
 class vk_camera
 {
 public:
+    inline static std::random_device rd;
+    inline static std::mt19937 gen{rd()};
+    inline static std::uniform_real_distribution<float> dis{-.001f, .001f};
+
     inline void w(float ms) { move(dir, ms); };
     inline void a(float ms) { move(glm::cross(up, dir), ms); };
     inline void s(float ms) { move(-dir, ms); };
@@ -39,6 +44,10 @@ public:
     }
 
     inline glm::vec3 get_pos() { return pos; };
+    inline glm::vec3 get_rand_pos()
+    {
+        return pos + glm::vec3(dis(gen), dis(gen), dis(gen));
+    };
     inline glm::vec3 get_dir() { return dir; };
     inline glm::vec3 get_left() { return glm::normalize(glm::cross(up, dir)); };
     inline float get_fov() { return fov; };
