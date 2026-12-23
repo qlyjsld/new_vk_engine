@@ -205,6 +205,18 @@ void vk_engine::swapchain_init()
                    VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
                0, &_target);
 
+    /* create img target for copied to swapchain */
+    extent.width = _window_extent.width;
+    extent.height = _window_extent.height;
+    extent.depth = 1;
+
+    create_img(_format, extent, VK_IMAGE_ASPECT_COLOR_BIT,
+               VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+                   VK_IMAGE_USAGE_STORAGE_BIT |
+                   VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL |
+                   VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+               0, &_copytarget);
+
     VkSamplerCreateInfo sampler_info = vk_boiler::sampler_create_info();
     VK_CHECK(vkCreateSampler(_device, &sampler_info, nullptr, &_sampler));
     deletion_queue.push_back(

@@ -204,8 +204,6 @@ void vk_engine::draw()
         frame->cmd_buffer, _target.img, VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, _family_index);
 
-    draw_imgui();
-
     /* draw with comp */
     draw_comp(frame);
 
@@ -227,16 +225,48 @@ void vk_engine::draw()
     vkCmdBeginRendering(frame->cmd_buffer, &rendering_info);
 
     // draw_gfx(frame);
-    // draw_mesh(frame);
+    draw_mesh(frame);
+
+    vkCmdEndRendering(frame->cmd_buffer);
+
+    /* transition image format for rescaling */
+    vk_cmd::vk_img_layout_transition(frame->cmd_buffer, _target.img,
+                                     VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                                     VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                                     _family_index);
+
+    vk_cmd::vk_img_layout_transition(
+        frame->cmd_buffer, _copytarget.img, VK_IMAGE_LAYOUT_UNDEFINED,
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, _family_index);
+
+    /* rescale img */
+    vk_cmd::vk_img_blit(
+        frame->cmd_buffer,
+        VkOffset3D{(int)_resolution.width, (int)_resolution.height, 1},
+        VkOffset3D{(int)_window_extent.width, (int)_window_extent.height, 1},
+        _target.img, _copytarget.img);
 
     /* imgui rendering */
+    vk_cmd::vk_img_layout_transition(frame->cmd_buffer, _copytarget.img,
+                                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                     VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                                     _family_index);
+
+    color_attachment = vk_boiler::rendering_attachment_info(
+        _copytarget.img_view, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, false,
+        clear_value);
+
+    vkCmdBeginRendering(frame->cmd_buffer, &rendering_info);
+
+    draw_imgui();
+
     ImGui::Render();
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), frame->cmd_buffer);
 
     vkCmdEndRendering(frame->cmd_buffer);
 
     /* transition image format for transfering */
-    vk_cmd::vk_img_layout_transition(frame->cmd_buffer, _target.img,
+    vk_cmd::vk_img_layout_transition(frame->cmd_buffer, _copytarget.img,
                                      VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
                                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                      _family_index);
@@ -249,8 +279,8 @@ void vk_engine::draw()
     /* copy img to swapchain */
     vk_cmd::vk_img_copy(
         frame->cmd_buffer,
-        VkExtent3D{_window_extent.width, _window_extent.height, 1}, _target.img,
-        _swapchain_imgs[_img_index]);
+        VkExtent3D{_window_extent.width, _window_extent.height, 1},
+        _copytarget.img, _swapchain_imgs[_img_index]);
 
     /* transition image format for presenting */
     vk_cmd::vk_img_layout_transition(

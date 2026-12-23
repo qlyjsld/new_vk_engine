@@ -51,4 +51,28 @@ inline void vk_img_copy(VkCommandBuffer cmd_buffer, VkExtent3D extent,
     vkCmdCopyImage(cmd_buffer, src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst,
                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &img_copy);
 }
+
+inline void vk_img_blit(VkCommandBuffer cmd_buffer, VkOffset3D src_offset,
+                        VkOffset3D dst_offset, VkImage src, VkImage dst)
+{
+    VkImageSubresourceLayers src_layers = {};
+    src_layers.aspectMask = {VK_IMAGE_ASPECT_COLOR_BIT};
+    src_layers.baseArrayLayer = 0;
+    src_layers.layerCount = 1;
+
+    VkImageSubresourceLayers dst_layers = {};
+    dst_layers.aspectMask = {VK_IMAGE_ASPECT_COLOR_BIT};
+    dst_layers.baseArrayLayer = 0;
+    dst_layers.layerCount = 1;
+
+    VkImageBlit img_blit = {};
+    img_blit.srcSubresource = src_layers;
+    img_blit.srcOffsets[1] = src_offset;
+    img_blit.dstSubresource = dst_layers;
+    img_blit.dstOffsets[1] = dst_offset;
+
+    vkCmdBlitImage(cmd_buffer, src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst,
+                   VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &img_blit,
+                   VK_FILTER_LINEAR);
+}
 } // namespace vk_cmd

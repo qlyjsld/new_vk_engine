@@ -81,6 +81,7 @@ public:
     std::vector<VkImage> _swapchain_imgs;
 
     VkSwapchainKHR _swapchain;
+    allocated_img _copytarget;
     allocated_img _target;
     uint64_t _last_frame = 0;
     uint32_t _img_index;
@@ -94,8 +95,8 @@ public:
 
     bool cloud_ui = true;
     comp_allocator _comp_allocator;
-    VkExtent2D _window_extent = {1024, 768};
-    VkExtent2D _resolution = {1024, 768};
+    VkExtent2D _window_extent = {1280, 720};
+    VkExtent2D _resolution = {1280, 720};
 
     VkPipeline _gfx_pipeline;
     VkPipelineLayout _gfx_pipeline_layout;
