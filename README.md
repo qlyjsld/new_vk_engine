@@ -25,7 +25,9 @@ This project uses CMake and Make, to clone and build:
 See src/main.cpp, src/cloud.cpp and shaders/*.comp.
 
 ## Demo
-*See screenshots/**
+![sunset](screenshots/Screenshot_20261223_222149.png)
+
+![next to gta 6](screenshots/Screenshot_20261223_235756.png)
 
 ## Discussion
 Feel free to send me an email.
