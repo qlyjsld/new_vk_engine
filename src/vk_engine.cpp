@@ -307,12 +307,12 @@ void vk_engine::draw()
 
     VkSubmitInfo submit_info =
         vk_boiler::submit_info(&frame->cmd_buffer, &frame->present_sem,
-                               &frame->sumbit_sem, &pipeline_stage_flags);
+                               &sumbit_sem[_img_index], &pipeline_stage_flags);
 
     VK_CHECK(vkQueueSubmit(_queue, 1, &submit_info, frame->fence));
 
-    VkPresentInfoKHR present_info =
-        vk_boiler::present_info(&_swapchain, &frame->sumbit_sem, &_img_index);
+    VkPresentInfoKHR present_info = vk_boiler::present_info(
+        &_swapchain, &sumbit_sem[_img_index], &_img_index);
 
     vkQueuePresentKHR(_queue, &present_info);
 }
@@ -534,7 +534,7 @@ void vk_engine::imgui_init()
     rendering_info.pNext = nullptr;
     // rendering_info.viewMask = ;
     rendering_info.colorAttachmentCount = 1;
-    rendering_info.pColorAttachmentFormats = &_format;
+    rendering_info.pColorAttachmentFormats = &_present_format;
     rendering_info.depthAttachmentFormat = _depth_img.format;
     // rendering_info.stencilAttachmentFormat = ;
 

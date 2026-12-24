@@ -18,8 +18,8 @@ void vk_engine::device_init()
 #ifndef NDEBUG
                         .request_validation_layers(true)
                         .use_default_debug_messenger()
-                        .add_validation_feature_enable(
-                            VK_VALIDATION_FEATURE_ENABLE_DEBUG_PRINTF_EXT)
+    // .add_validation_feature_enable(
+    //     VK_VALIDATION_FEATURE_ENABLE_DEBUG_PRINTF_EXT)
 #endif
                         .build();
 
@@ -207,6 +207,18 @@ void vk_engine::swapchain_init()
     VK_CHECK(vkCreateSampler(_device, &sampler_info, nullptr, &_sampler));
     deletion_queue.push_back(
         [=]() { vkDestroySampler(_device, _sampler, nullptr); });
+
+    sumbit_sem.resize(_swapchain_imgs.size());
+
+    for (uint32_t i = 0; i < _swapchain_imgs.size(); i++) {
+        VkSemaphoreCreateInfo sem_info = vk_boiler::sem_create_info();
+
+        VK_CHECK(
+            vkCreateSemaphore(_device, &sem_info, nullptr, &sumbit_sem[i]));
+
+        deletion_queue.push_back(
+            [=]() { vkDestroySemaphore(_device, sumbit_sem[i], nullptr); });
+    }
 }
 
 void vk_engine::cmd_init()
@@ -258,13 +270,6 @@ void vk_engine::sync_init()
             [=]() { vkDestroyFence(_device, _frames[i].fence, nullptr); });
 
         VkSemaphoreCreateInfo sem_info = vk_boiler::sem_create_info();
-
-        VK_CHECK(vkCreateSemaphore(_device, &sem_info, nullptr,
-                                   &_frames[i].sumbit_sem));
-
-        deletion_queue.push_back([=]() {
-            vkDestroySemaphore(_device, _frames[i].sumbit_sem, nullptr);
-        });
 
         VK_CHECK(vkCreateSemaphore(_device, &sem_info, nullptr,
                                    &_frames[i].present_sem));

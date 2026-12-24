@@ -16,7 +16,7 @@ constexpr int FRAME_OVERLAP = 2;
 
 struct frame {
     VkFence fence;
-    VkSemaphore sumbit_sem, present_sem;
+    VkSemaphore present_sem;
     VkCommandPool cmd_pool;
     VkCommandBuffer cmd_buffer;
 };
@@ -68,7 +68,7 @@ public:
     vk_camera _vk_camera;
     float u_time = 0.f;
 
-    uint32_t _frame_index = 0;
+    uint32_t _frame_index = 1;
     cloud_data _cloud_data;
 
     camera_data _camera_data;
@@ -79,6 +79,7 @@ public:
 
     std::vector<std::function<void(VkCommandBuffer)>> cs_draw;
     std::vector<VkImage> _swapchain_imgs;
+    std::vector<VkSemaphore> sumbit_sem;
 
     VkSwapchainKHR _swapchain;
     allocated_img _copytarget;
