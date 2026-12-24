@@ -9,6 +9,7 @@
 #define VK_NO_PROTOTYPES
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_video.h>
 #include <SDL3/SDL_vulkan.h>
 #include <glm/gtc/matrix_transform.hpp>
 #define VMA_IMPLEMENTATION
@@ -246,6 +247,10 @@ void vk_engine::draw()
     vk_cmd::vk_img_layout_transition(
         frame->cmd_buffer, _copytarget.img, VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, _family_index);
+
+    // SDL_GetWindowSize(_window, &_w, &_h);
+    // _window_extent.width = _w;
+    // _window_extent.height = _h;
 
     /* rescale img */
     vk_cmd::vk_img_blit(

@@ -88,7 +88,7 @@ public:
     uint32_t _img_index;
     uint32_t _family_index = 0;
 
-    VkFormat _format = {VK_FORMAT_R16G16B16A16_SFLOAT};
+    VkFormat _format = {VK_FORMAT_B8G8R8A8_SRGB};
     VkFormat _present_format = {VK_FORMAT_B8G8R8A8_SRGB};
     VkColorSpaceKHR _colorspace = {VK_COLOR_SPACE_SRGB_NONLINEAR_KHR};
     allocated_img _depth_img;
@@ -98,7 +98,7 @@ public:
     bool cloud_ui = true;
     comp_allocator _comp_allocator;
     VkExtent2D _window_extent = {1280, 800};
-    VkExtent2D _resolution = {320, 200};
+    VkExtent2D _resolution = {640, 400};
 
     VkPipeline _gfx_pipeline;
     VkPipelineLayout _gfx_pipeline_layout;
