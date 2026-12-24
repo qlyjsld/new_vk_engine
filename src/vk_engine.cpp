@@ -101,6 +101,14 @@ void vk_engine::init()
     upload_textures(_meshes.data(), _meshes.size());
 
     comp_init();
+
+    immediate_draw(
+        [=](VkCommandBuffer cmd_buffer) {
+            vk_cmd::vk_depth_img_layout_transition(
+                cmd_buffer, _depth_img.img, VK_IMAGE_LAYOUT_UNDEFINED,
+                VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, _family_index);
+        },
+        _queue);
 }
 
 void vk_engine::gfx_init()

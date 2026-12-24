@@ -18,6 +18,8 @@ void vk_engine::device_init()
 #ifndef NDEBUG
                         .request_validation_layers(true)
                         .use_default_debug_messenger()
+                        .add_validation_feature_enable(
+                            VK_VALIDATION_FEATURE_ENABLE_DEBUG_PRINTF_EXT)
 #endif
                         .build();
 
@@ -65,28 +67,12 @@ void vk_engine::device_init()
     mesh_shader_features.primitiveFragmentShadingRateMeshShader = VK_FALSE;
     mesh_shader_features.meshShaderQueries = VK_FALSE;
 
-#ifndef NDEBUG
-    std::vector<VkValidationFeatureEnableEXT> enabled_validation_features = {
-        VK_VALIDATION_FEATURE_ENABLE_DEBUG_PRINTF_EXT};
-
-    VkValidationFeaturesEXT validation_features = {};
-    validation_features.sType = VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT;
-    validation_features.pNext = nullptr;
-    validation_features.enabledValidationFeatureCount =
-        enabled_validation_features.size();
-    validation_features.pEnabledValidationFeatures =
-        enabled_validation_features.data();
-#endif
-
     // create physical device
     vkb::PhysicalDeviceSelector selector(instance);
     auto phys_ret =
         selector.add_required_extension_features(mesh_shader_features)
             .add_required_extension_features(dynamic_rendering_features)
             .add_required_extension_features(maintenance4_features)
-#ifndef NDEBUG
-            .add_required_extension_features(validation_features)
-#endif
             .set_surface(_surface)
             .select();
 
@@ -150,7 +136,8 @@ void vk_engine::swapchain_init()
         vkb_swapchain_builder
             .set_desired_present_mode(VK_PRESENT_MODE_MAILBOX_KHR)
             .set_desired_extent(_window_extent.width, _window_extent.height)
-            .set_desired_format(VkSurfaceFormatKHR{_format, _colorspace})
+            .set_desired_format(
+                VkSurfaceFormatKHR{_present_format, _colorspace})
             .set_image_usage_flags(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
             .build()
             .value();
@@ -210,10 +197,9 @@ void vk_engine::swapchain_init()
     extent.height = _window_extent.height;
     extent.depth = 1;
 
-    create_img(_format, extent, VK_IMAGE_ASPECT_COLOR_BIT,
+    create_img(_present_format, extent, VK_IMAGE_ASPECT_COLOR_BIT,
                VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-                   VK_IMAGE_USAGE_STORAGE_BIT |
-                   VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL |
+                   VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                    VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                0, &_copytarget);
 
