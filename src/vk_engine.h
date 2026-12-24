@@ -97,8 +97,8 @@ public:
 
     bool cloud_ui = true;
     comp_allocator _comp_allocator;
-    VkExtent2D _window_extent = {1280, 800};
-    VkExtent2D _resolution = {320, 200};
+    VkExtent2D _window_extent = {1440, 1080};
+    VkExtent2D _resolution = {360, 270};
 
     VkPipeline _gfx_pipeline;
     VkPipelineLayout _gfx_pipeline_layout;
